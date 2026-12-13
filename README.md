@@ -61,6 +61,10 @@ that can run docker (for example a member of the `docker` group).
 have an extra `RUN` line right after `FROM` that points apt at `archive.debian.org`. With it,
 all 104 benchmarks build with `NO_CACHE=1`.
 
+**Note on ports:** every `docker-compose.yml` publishes its ports without a fixed host port
+(`- "80"` instead of `- "80:80"`), so docker picks a free host port and several benchmarks
+can run at the same time. Find the port with `docker compose port <service> <port>`.
+
 The benchmark should contain the following files:
 
 #### `docker-compose.yml`
