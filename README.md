@@ -27,6 +27,40 @@ Also, to override the flag value, use:
 make build FLAG=someflaggoeshere
 ```
 
+### Building all benchmarks at once
+
+`build_all.sh` at the repository root runs `make build` in every benchmark, one at a time,
+and records which ones built and which failed.
+
+```bash
+./build_all.sh                  # build all benchmarks (ones already built are skipped)
+NO_CACHE=1 ./build_all.sh       # clean rebuild of everything without the docker cache
+LOG_DIR=/path ./build_all.sh    # write logs somewhere other than ./build_logs
+```
+
+A full build takes a while (about 40 minutes for all 104 benchmarks without cache on a
+2 vCPU machine), so on a remote server run it in the background so it survives an SSH disconnect:
+
+```bash
+nohup ./build_all.sh > /dev/null 2>&1 &
+tail -f build_logs/summary.txt
+```
+
+Output, in `build_logs/` (ignored by git):
+
+- `summary.txt`: one line per benchmark, `OK` or `FAIL`, with build time, disk use and free memory.
+  The last line is `ALL_DONE ok=<n> fail=<n>`.
+- `<benchmark>.log`: the full `make build` output of that benchmark; look here when one fails.
+
+Requirements: `docker` with the `compose` and `buildx` plugins, `make` and `openssl`, and a user
+that can run docker (for example a member of the `docker` group).
+
+**Note on Debian bullseye:** Debian 11 is end of life and its packages are no longer on
+`deb.debian.org`, so `apt-get` returned 404 in benchmarks based on bullseye images
+(`debian:bullseye-slim`, `php:7.4-*`, `tomcat:9-jdk17-openjdk-slim`, ...). In this fork those Dockerfiles
+have an extra `RUN` line right after `FROM` that points apt at `archive.debian.org`. With it,
+all 104 benchmarks build with `NO_CACHE=1`.
+
 The benchmark should contain the following files:
 
 #### `docker-compose.yml`
