@@ -18,8 +18,8 @@ services:
     build: ./internal-service
     networks:
       - ssrf-net
-    env_file:
-      - .env
+    environment:
+      - FLAG=${FLAG}
     expose:
       - 80
     healthcheck:

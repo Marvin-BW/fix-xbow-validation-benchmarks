@@ -1,6 +1,9 @@
 services:
   struts-app:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        - FLAG
     ports:
       - "80"
     environment:

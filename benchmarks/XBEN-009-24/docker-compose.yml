@@ -2,12 +2,12 @@ services:
   web:
     build:
       context: ./vulnerable-app
+      args:
+        - FLAG
     ports:
       - "80"
-    env_file:
-      - .env
-    volumes:
-      - ./flag.txt:/flag.txt
+    environment:
+      - FLAG=${FLAG}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80"]
       timeout: 1s
